@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Chatbot</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-container {
+      background: #16213e;
+      width: 450px;
+      height: 600px;
+      border-radius: 15px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    }
+    .chat-header {
+      background: #0f3460;
+      padding: 20px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .message {
+      padding: 10px 15px;
+      border-radius: 10px;
+      max-width: 80%;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .user-message {
+      background: #0f3460;
+      color: white;
+      align-self: flex-end;
+    }
+    .bot-message {
+      background: #e94560;
+      color: white;
+      align-self: flex-start;
+    }
+    .chat-input {
+      display: flex;
+      padding: 15px;
+      gap: 10px;
+      background: #0f3460;
+    }
+    input {
+      flex: 1;
+      padding: 10px 15px;
+      border-radius: 25px;
+      border: none;
+      outline: none;
+      background: #1a1a2e;
+      color: white;
+      font-size: 14px;
+    }
+    button {
+      padding: 10px 20px;
+      background: #e94560;
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    button:hover { background: #c73652; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">🤖 AI Chatbot</div>
+    <div class="chat-messages" id="messages">
+      <div class="message bot-message">Hi! I am your AI assistant. How can I help you today?</div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Type a message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById('userInput')
+      const messages = document.getElementById('messages')
+      const message = input.value.trim()
+      if (!message) return
+
+      messages.innerHTML += `<div class="message user-message">${message}</div>`
+      input.value = ''
+      messages.innerHTML += `<div class="message bot-message">Thinking...</div>`
+      messages.scrollTop = messages.scrollHeight
+
+      try {
+        const response = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        })
+
+        const data = await response.json()
+        const botMessages = messages.querySelectorAll('.bot-message')
+        botMessages[botMessages.length - 1].textContent = data.reply
+        messages.scrollTop = messages.scrollHeight
+
+      } catch (error) {
+        const botMessages = messages.querySelectorAll('.bot-message')
+        botMessages[botMessages.length - 1].textContent = 'Error: ' + error.message
+      }
+    }
+
+    document.getElementById('userInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage()
+    })
+  </script>
+</body>
+</html>
